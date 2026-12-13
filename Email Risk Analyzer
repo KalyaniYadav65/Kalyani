@@ -1,0 +1,95 @@
+# EMAIL RISK ANALYZER
+*Project Name: Email Risk Analyzer  
+*Task ID:task3  
+*Programming Language: Python  
+*Project Type:Cyber Security – Phishing Detection
+1. Introduction
+Email Risk Analyzer is a Python-based cybersecurity project designed to identify potentially suspicious and phishing emails.
+The program analyzes email content, detects warning signs, assigns a risk score, and classifies emails into Low, Medium, or High risk categories.
+2. Objectives
+- Identify phishing and suspicious emails.
+- Detect urgent or threatening words.
+- Identify requests for passwords, OTPs and banking information.
+- Extract links from email content.
+- Detect shortened URLs and raw IP addresses.
+- Identify domains that imitate trusted brands.
+- Generate risk scores and explain the reasons for each classification.
+ 3. Technologies Used
+- Python 3
+- Regular Expressions (re)
+- CSV module
+- URL parsing
+- String processing
+ 4. Detection Rules
+The program checks emails for the following warning signs:
+| Warning sign | Example |
+|---|---|
+| Urgent words | Immediately, account suspended |
+| Password requests | Enter your password |
+| OTP requests | Share your OTP |
+| Banking details | Verify your bank account |
+| Suspicious links | Shortened URLs |
+| Raw IP addresses | http://192.0.2.10 |
+| Fake brand domains | paypa1.com |
+| Attachments | Unexpected file attachments |
+5. Risk Classification
+Low Risk: No significant phishing warning signs detected.
+Medium Risk:One or more suspicious characteristics are detected.
+High Risk: Multiple serious warning signs are detected, such as password requests, OTP requests, urgent threats, or suspicious links.
+Each email receives a score and an explanation of the detected warning signs.
+ 6. Sample Email Dataset
+The project uses ten fictional sample emails: five safe and five suspicious.
+| No. | Email description | Expected label |
+|---|---|---|
+| 1 | Meeting confirmation from a colleague | Low |
+| 2 | Monthly newsletter | Low |
+| 3 | Order delivery notification | Low |
+| 4 | Project document update | Low |
+| 5 | Birthday invitation | Low |
+| 6 | Urgent account suspension warning | High |
+| 7 | Request to share an OTP | High |
+| 8 | Fake payment verification link | High |
+| 9 | Suspicious shortened URL | Medium |
+| 10 | Unexpected attachment with urgent instructions | High |
+All sample messages must be fictional and contain no real personal information.
+7. Program Workflow
+1. Read the sample email dataset.
+2. Extract email text and links.
+3. Search for suspicious keywords.
+4. Detect password, OTP and banking information requests.
+5. Identify shortened links and raw IP addresses.
+6. Check for domains imitating known brands.
+7. Calculate a risk score.
+8. Assign a risk label.
+9. Display the results in a table.
+8. Sample Results Table
+| Email | Risk | Reasons |
+|---|---|---|
+| Email 1 | Low | No suspicious indicators |
+| Email 2 | Low | No suspicious indicators |
+| Email 3 | Low | No suspicious indicators |
+| Email 4 | Low | No suspicious indicators |
+| Email 5 | Low | No suspicious indicators |
+| Email 6 | High | Urgent language, account threat |
+| Email 7 | High | OTP request |
+| Email 8 | High | Fake brand domain, suspicious link |
+| Email 9 | Medium | Shortened URL |
+| Email 10 | High | Unexpected attachment, urgent language |
+These are illustrative expected results; actual classifications must be confirmed by running the completed program.
+9. False Alarm and Miss Analysis
+False Alarm Example:
+A legitimate delivery notification containing the word "urgent" may be classified as Medium Risk.
+Reason: The keyword-based detection system may interpret urgency as suspicious even when the email is genuine.
+Miss Example:
+A phishing email that uses polite language and a newly created fake domain may receive a Low Risk label.
+Reason: The email may not contain known suspicious keywords or recognized brand impersonation patterns.
+10. Limitations
+- The program uses rule-based detection.
+- It cannot guarantee that every phishing email will be detected.
+- Some legitimate emails may be incorrectly flagged.
+- Domain similarity checks may miss sophisticated impersonation.
+- Risk labels are indicators, not proof that an email is malicious or safe.
+11. Conclusion
+The Email Risk Analyzer demonstrates how Python can be used to identify common phishing indicators in email messages.
+The project helps users understand suspicious email characteristics through risk scores, classifications and explanations.
+It provides a foundation for learning cybersecurity concepts and developing more advanced phishing detection systems.
