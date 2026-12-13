@@ -1,0 +1,55 @@
+
+import socket
+
+def check_port(host, port):
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.settimeout(2)
+            result = s.connect_ex((host, port))
+
+            if result == 0:
+                print(f"Port {port}: Open")
+            else:
+                print(f"Port {port}: Closed")
+
+    except socket.gaierror:
+        print("Error: Hostname could not be resolved.")
+    except OSError as e:
+        print(f"Connection error: {e}")
+
+
+def main():
+    print("===== TCP PORT STATUS CHECKER =====")
+    print("Allowed hosts: 127.0.0.1 or scanme.nmap.org")
+
+    host = input("Enter host: ").strip()
+
+    if host not in ["127.0.0.1", "scanme.nmap.org"]:
+        print("Error: Only allowed hosts can be checked.")
+        return
+
+    try:
+        port_input = input("Enter port or range (example: 80 or 20-25): ")
+
+        if "-" in port_input:
+            start, end = map(int, port_input.split("-"))
+        else:
+            start = end = int(port_input)
+
+        if not (1 <= start <= end <= 65535):
+            print("Invalid port range.")
+            return
+
+        if end - start + 1 > 100:
+            print("Maximum 100 ports allowed.")
+            return
+
+        for port in range(start, end + 1):
+            check_port(host, port)
+
+    except ValueError:
+        print("Error: Please enter a valid port or range.")
+
+
+if __name__ == "__main__":
+    main()
