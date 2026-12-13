@@ -1,0 +1,146 @@
+
+import os
+import sys
+import base64
+import hashlib
+import argparse
+from pathlib import Path
+from getpass import getpass
+
+from cryptography.fernet import Fernet, InvalidToken
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+
+# Security settings
+SALT_SIZE = 16
+ITERATIONS = 600000
+MAGIC = b"FPU1"
+
+
+def generate_key(password, salt):
+    """Generate an encryption key using PBKDF2-HMAC-SHA256."""
+    kdf = PBKDF2HMAC(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=salt,
+        iterations=ITERATIONS,
+    )
+
+    return base64.urlsafe_b64encode(
+        kdf.derive(password.encode("utf-8"))
+    )
+
+
+def calculate_hash(data):
+    """Calculate SHA-256 hash of file contents."""
+    return hashlib.sha256(data).hexdigest()
+
+
+def encrypt_file(input_file, output_file, password):
+    """Encrypt a file and store its salt with the encrypted data."""
+    if Path(output_file).exists():
+        raise FileExistsError("Output file already exists.")
+
+    data = Path(input_file).read_bytes()
+
+    salt = os.urandom(SALT_SIZE)
+    key = generate_key(password, salt)
+
+    encrypted_data = Fernet(key).encrypt(data)
+
+    # Store magic header + salt + encrypted data
+    with open(output_file, "xb") as file:
+        file.write(MAGIC + salt + encrypted_data)
+
+    print("\nFile encrypted successfully!")
+    print("Encrypted file:", output_file)
+    print("Original SHA-256:", calculate_hash(data))
+
+
+def decrypt_file(input_file, output_file, password):
+    """Decrypt a file and verify its SHA-256 hash."""
+    if Path(output_file).exists():
+        raise FileExistsError("Output file already exists.")
+
+    encrypted_data = Path(input_file).read_bytes()
+
+    if not encrypted_data.startswith(MAGIC):
+        raise ValueError("Invalid encrypted file format.")
+
+    salt = encrypted_data[len(MAGIC):len(MAGIC) + SALT_SIZE]
+    token = encrypted_data[len(MAGIC) + SALT_SIZE:]
+
+    if len(salt) != SALT_SIZE or not token:
+        raise ValueError("Encrypted file is incomplete.")
+
+    key = generate_key(password, salt)
+
+    try:
+        decrypted_data = Fernet(key).decrypt(token)
+    except InvalidToken:
+        print("Error: Wrong password or corrupted encrypted file.")
+        return
+
+    # Write only after successful decryption
+    with open(output_file, "xb") as file:
+        file.write(decrypted_data)
+
+    print("\nFile decrypted successfully!")
+    print("Decrypted file:", output_file)
+    print("Decrypted SHA-256:", calculate_hash(decrypted_data))
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Password-based File Protection Utility"
+    )
+
+    parser.add_argument(
+        "action",
+        choices=["encrypt", "decrypt"],
+        help="Choose encryption or decryption"
+    )
+
+    parser.add_argument("input", help="Input file path")
+    parser.add_argument("-o", "--output", help="Output file path")
+
+    args = parser.parse_args()
+
+    input_path = Path(args.input)
+
+    if not input_path.is_file():
+        print("Error: Input file not found.")
+        sys.exit(1)
+
+    if args.output:
+        output_path = Path(args.output)
+    elif args.action == "encrypt":
+        output_path = Path(str(input_path) + ".enc")
+    else:
+        output_path = Path(str(input_path) + ".decrypted")
+
+    password = getpass("Enter password: ")
+
+    if not password:
+        print("Error: Password cannot be empty.")
+        sys.exit(1)
+
+    if args.action == "encrypt":
+        confirm = getpass("Confirm password: ")
+        if password != confirm:
+            print("Error: Passwords do not match.")
+            sys.exit(1)
+
+    try:
+        if args.action == "encrypt":
+            encrypt_file(input_path, output_path, password)
+        else:
+            decrypt_file(input_path, output_path, password)
+
+    except (OSError, ValueError) as error:
+        print("Error:", error)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
